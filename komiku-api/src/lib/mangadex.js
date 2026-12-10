@@ -120,7 +120,7 @@ export function normalizeChapter(item) {
     pages: a.pages || 0,
     readableAt: a.readableAt || null,
     scanlationGroups: groups,
-    contentRating: a.contentRating || 'unknown',
+    contentRating: relationship(item, 'manga')?.attributes?.contentRating || 'unknown',
     source: { name: 'MangaDex', url: `https://mangadex.org/chapter/${item.id}` },
   };
 }
@@ -132,7 +132,10 @@ export function isSafeManga(item) {
 }
 
 export function isSafeChapter(item) {
-  return item?.attributes?.contentRating === 'safe';
+  // Chapter records do not reliably carry a contentRating field. Use the included
+  // parent-manga relationship; missing relationship/rating is rejected by default.
+  const manga = relationship(item, 'manga');
+  return manga?.attributes?.contentRating === 'safe';
 }
 
 export function normalizeLatestChapter(item) {

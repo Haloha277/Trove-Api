@@ -7,8 +7,9 @@ test('strict content-rating gate only permits safe entries', () => {
   for (const rating of ['suggestive', 'erotica', 'pornographic', undefined, 'unknown']) {
     assert.equal(isSafeManga({ attributes: { contentRating: rating } }), false);
   }
-  assert.equal(isSafeChapter({ attributes: { contentRating: 'safe' } }), true);
-  assert.equal(isSafeChapter({ attributes: { contentRating: 'suggestive' } }), false);
+  assert.equal(isSafeChapter({ relationships: [{ type: 'manga', attributes: { contentRating: 'safe' } }] }), true);
+  assert.equal(isSafeChapter({ relationships: [{ type: 'manga', attributes: { contentRating: 'suggestive' } }] }), false);
+  assert.equal(isSafeChapter({ attributes: { contentRating: 'safe' } }), false);
 });
 
 test('manga normalization produces stable fields and source attribution', () => {

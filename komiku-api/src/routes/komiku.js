@@ -77,7 +77,7 @@ komikuRouter.get('/latest', async (req, res, next) => {
     const limit = clamp(req.query.limit, 20, config.maxLimit);
     const language = String(req.query.language || config.defaultLanguage).slice(0, 12);
     const data = await mangaDexRequest('/chapter', {
-      limit, offset: 0, ...safeRatingParams, ...languageParams(language),
+      limit, offset: 0, ...languageParams(language),
       'order[readableAt]': 'desc',
       'includes[]': ['manga', 'scanlation_group'],
     });
@@ -102,12 +102,17 @@ komikuRouter.get('/manga/:id/chapters', async (req, res, next) => {
     const limit = clamp(req.query.limit, 100, config.maxFeedLimit);
     const offset = Math.min(Math.max(Number.parseInt(req.query.offset || '0', 10) || 0, 0), 10_000);
     const language = String(req.query.language || config.defaultLanguage).slice(0, 12);
+    const mangaData = await mangaDexRequest(`/manga/${req.params.id}`, { ...safeRatingParams });
+    if (!isSafeManga(mangaData.data)) return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Judul tidak tersedia dalam katalog aman KOMIKU.' } });
     const data = await mangaDexRequest(`/manga/${req.params.id}/feed`, {
-      limit, offset, ...safeRatingParams, ...languageParams(language),
+      limit, offset, ...languageParams(language),
       'order[readableAt]': 'asc',
       'includes[]': ['scanlation_group'],
     });
-    const chapters = (data.data || []).filter(isSafeChapter).map(normalizeChapter);
+    const chapters = (data.data || []).map((chapter) => ({
+      ...chapter,
+      relationships: [...(chapter.relationships || []), { type: 'manga', id: req.params.id, attributes: mangaData.data.attributes }],
+    })).map(normalizeChapter);
     res.json({ success: true, data: chapters, pagination: { limit, offset, total: data.total || 0 }, source: 'MangaDex' });
   } catch (error) { sendProviderError(error, res, next); }
 });
@@ -116,7 +121,7 @@ komikuRouter.get('/chapter/:id/pages', async (req, res, next) => {
   try {
     const id = req.params.id;
     if (!validId(id)) return res.status(400).json({ success: false, error: { code: 'INVALID_ID', message: 'ID chapter tidak valid.' } });
-    const chapterData = await mangaDexRequest(`/chapter/${id}`, { ...safeRatingParams, 'includes[]': ['scanlation_group'] });
+    const chapterData = await mangaDexRequest(`/chapter/${id}`, { 'includes[]': ['manga', 'scanlation_group'] });
     if (!isSafeChapter(chapterData.data)) return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Chapter tidak tersedia dalam katalog aman KOMIKU.' } });
     const atHome = await mangaDexRequest(`/at-home/server/${id}`, {}, { cacheTtlMs: 8 * 60 * 1000 });
     const chapter = atHome.chapter;
