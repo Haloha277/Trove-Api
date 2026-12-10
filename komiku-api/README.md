@@ -1,89 +1,46 @@
 # Trove KOMIKU API
 
-Backend API untuk modul **KOMIKU** di dalam Trove. Ini bukan frontend dan bukan aplikasi terpisah. Frontend akan dibuat/diintegrasikan kemudian melalui prompt Google AI Studio setelah backend selesai dan disetujui.
+Backend API untuk modul KOMIKU di dalam Trove. Bukan frontend atau aplikasi terpisah. Frontend akan dibuat/diintegrasikan kemudian melalui prompt Google AI Studio setelah backend selesai dan disetujui.
 
-## Status implementasi
+## Fitur
+- Search, trending, detail, latest chapter, chapter feed.
+- Reader manifest dan image proxy MangaDex@Home.
+- HMAC image token stateless berumur 5 menit agar reader berjalan di serverless multi-instance.
+- Filter teen-safe ketat: hanya rating manga `safe`; chapter mewarisi rating manga induknya. Rating tidak diketahui ditolak.
+- Atribusi MangaDex dan grup scanlation pada data chapter.
+- Cache metadata sementara, antrean request upstream, timeout, CORS configurable, rate limit dasar.
+- Unit tests dan GitHub Actions CI.
 
-- [x] MangaDex metadata search, trending, detail, chapter feed
-- [x] Reader manifest dan server-side image proxy (tidak mengandalkan hotlink browser)
-- [x] Strict teen-safe gate: hanya rating `safe`; rating tidak dikenal, `suggestive`, `erotica`, dan `pornographic` ditolak
-- [x] Scanlation-group attribution dikirim bersama data chapter
-- [x] Cache metadata di memori, antrean request upstream, timeout, rate limit API
-- [x] CORS configurable, health endpoint, tests
-- [ ] Provider kedua yang secara eksplisit mengizinkan in-app chapter display
-- [ ] Deploy dan live endpoint verification
-- [ ] Frontend Trove integration (tahap terpisah)
-
-## Provider dan batas hak penggunaan
-
-MVP ini hanya memakai **MangaDex API**. API MangaDex mewajibkan:
-1. Kredit MangaDex.
-2. Kredit grup scanlation/penerjemah jika chapter dapat dibaca.
-3. Tidak memasang iklan atau menjual akses/fitur yang disediakan oleh API MangaDex.
-4. Menghormati permintaan penghapusan konten dari grup scanlation yang memenuhi ketentuan MangaDex.
-
-Referensi resmi:
+## Provider dan ketentuan
+MVP hanya memakai MangaDex API. Kebijakan resmi mewajibkan kredit MangaDex, kredit grup scanlation saat chapter dibaca, menghormati permintaan penghapusan dari grup yang memenuhi syarat, dan melarang iklan/layanan berbayar pada aplikasi yang memakai API mereka.
 - API docs: https://api.mangadex.org/docs/
-- Acceptable use policy: https://api.mangadex.org/docs/redoc.html#section/Acceptable-use-policy
-- Limitations/rate limits: https://api.mangadex.org/docs/2-limitations/
+- Acceptable use: https://api.mangadex.org/docs/redoc.html#section/Acceptable-use-policy
+- Limitations: https://api.mangadex.org/docs/2-limitations/
 
-KOMIKU harus tetap tanpa iklan, tanpa langganan, tanpa paywall, dan tanpa monetisasi akses konten MangaDex. Jika syarat provider berubah, hentikan akses provider sampai integrasi ditinjau ulang.
+KOMIKU tetap tanpa iklan, subscription, paywall, atau monetisasi akses konten MangaDex. Tidak ada scraping agregator, bypass DRM/paywall/geo restriction, atau penyimpanan permanen halaman komik. Cakupan manga/manhwa/manhua bergantung katalog dan bahasa MangaDex. Webtoon original tidak diklaim tersedia; konten yang tidak mengizinkan integrasi hanya ditautkan ke provider resmi.
 
-**Cakupan konten:** MangaDex dapat memiliki judul manga, manhwa, dan manhua, tetapi ketersediaan bergantung pada katalog dan bahasa terjemahan yang tersedia. API ini tidak mengklaim memiliki seluruh judul/episode Webtoon original. Webtoon yang tidak menyediakan izin integrasi hanya boleh ditautkan ke halaman resmi, bukan disalin atau di-proxy.
+## Local
+Node.js 20+: `cd komiku-api && cp .env.example .env && npm install && npm run check && npm test && npm start`.
+Set APP_USER_AGENT ke identitas aplikasi yang dapat dihubungi. Set IMAGE_PROXY_SECRET ke random secret panjang dan simpan hanya di environment hosting. Production CORS_ORIGINS harus dibatasi ke origin Trove.
 
-Tidak ada scraping situs agregator, bypass DRM/paywall/geo-block, pengunduhan massal, atau penyimpanan permanen halaman komik. Image proxy hanya meneruskan permintaan halaman yang diminta pembaca dan memakai manifest sementara dari endpoint resmi MangaDex@Home.
-
-## Menjalankan lokal
-
-Node.js 20+ diperlukan.
-
-```bash
-cd komiku-api
-cp .env.example .env
-npm install
-npm test
-npm run check
-npm start
-```
-
-Atur `APP_USER_AGENT` ke identitas aplikasi yang nyata dan dapat dihubungi. Untuk production, atur `CORS_ORIGINS` ke origin Trove yang sebenarnya, bukan `*`.
-
-## Endpoint
-
-Base path: `/api/komiku`
-
+## Endpoints
 | Method | Endpoint | Fungsi |
 |---|---|---|
-| GET | `/health` | Status layanan (di luar base path) |
-| GET | `/providers` | Provider dan kapabilitas |
-| GET | `/search?q=naruto&limit=20&offset=0` | Cari judul |
-| GET | `/trending?limit=20` | Judul populer berdasarkan follows |
-| GET | `/latest?language=en&limit=20` | Chapter terbaru |
-| GET | `/manga/:id` | Detail manga |
-| GET | `/manga/:id/chapters?language=en&limit=100&offset=0` | Daftar chapter |
-| GET | `/chapter/:id/pages` | Manifest halaman + kredit |
-| GET | `/images/:chapterId/:file?quality=data` | Proxy halaman dari MangaDex@Home |
+| GET | `/health` | Healthcheck |
+| GET | `/api/komiku/providers` | Provider capabilities |
+| GET | `/api/komiku/search?q=naruto&limit=20&offset=0` | Search |
+| GET | `/api/komiku/trending?limit=20` | Trending |
+| GET | `/api/komiku/latest?language=en&limit=20` | Latest chapter |
+| GET | `/api/komiku/manga/:id` | Detail |
+| GET | `/api/komiku/manga/:id/chapters?language=en&limit=100&offset=0` | Chapter list |
+| GET | `/api/komiku/chapter/:id/pages` | Page manifest + attribution |
+| GET | `/api/komiku/images/:chapterId/:file?token=...` | Signed image proxy |
 
-Semua respons API berbentuk JSON kecuali endpoint image. Batas limit pencarian 100 dan feed chapter 500. Offset dibatasi hingga 10.000 sesuai batas provider.
+## Attribution required in UI
+Tampilkan Source: MangaDex dengan link, nama/link grup scanlation dari `scanlationGroups`, dan kanal kontak Trove untuk permintaan takedown. Jangan menghapus atribusi walau metadata di-cache.
 
-## Atribusi wajib di UI
+## Vercel
+Framework Express, root directory `komiku-api`, Node 20.x, install `npm install`, build command kosong. Required env: `APP_USER_AGENT`, `IMAGE_PROXY_SECRET`, `CORS_ORIGINS`. Jangan aktifkan billing berbayar; gunakan kuota Hobby dan hentikan bila kuota gratis tidak mencukupi.
 
-Setiap layar detail/reader yang memakai sumber ini wajib menampilkan:
-- "Source: MangaDex" dengan tautan ke halaman sumber.
-- Nama grup scanlation/penerjemah beserta tautan grup yang dikembalikan di `scanlationGroups`.
-- Cara menghubungi pengelola Trove untuk permintaan penghapusan/takedown, dan proses internal untuk segera menonaktifkan judul/chapter yang diminta.
-
-Jangan menghilangkan kredit walaupun data di-cache. Frontend wajib merender metadata atribusi dari respons API.
-
-## Deployment
-
-Folder ini adalah root project untuk deployment terpisah dari root repo `Trove-Api`. Set root directory hosting ke `komiku-api`, build command kosong, install command `npm install`, start command `npm start`. Environment variables minimum: `APP_USER_AGENT`, `CORS_ORIGINS`. Jangan aktifkan billing berbayar; hentikan deployment jika kuota gratis tidak mencukupi.
-
-## Catatan teknis / batasan
-
-- Cache saat ini in-memory: akan kosong saat instance restart dan tidak berbagi antar-instance.
-- Rate limiter in-memory: cukup sebagai guard dasar satu instance, bukan proteksi terdistribusi.
-- Endpoint gambar memerlukan pemanggilan `/chapter/:id/pages` lebih dulu agar manifest sementara tersedia.
-- CORS wildcard hanya untuk pengembangan; batasi origin pada deployment.
-- Tidak ada akun pengguna, bookmark, atau sinkronisasi progress di backend tahap ini. Itu dapat ditambahkan setelah arsitektur autentikasi Trove ditentukan.
-- Belum ada klaim deployment/live availability. Uji endpoint provider dan hosting sebelum menyatakan siap produksi.
+## Limitasi MVP
+Metadata cache dan rate limiter masih in-memory (bukan distributed). Bookmark/history/progress belum disediakan karena autentikasi Trove belum ditentukan. Provider kedua belum ditambahkan karena izin chapter reader belum diverifikasi. Belum ada klaim deployment/live availability sebelum endpoint diuji.
