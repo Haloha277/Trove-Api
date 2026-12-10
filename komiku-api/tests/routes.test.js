@@ -30,8 +30,9 @@ test('search validates required query before contacting provider', async () => {
 });
 
 test('search returns only safe manga even if provider sends mixed ratings', async () => {
-  globalThis.fetch = async (input) => {
+  globalThis.fetch = async (input, options) => {
     const url = new URL(input);
+    if (url.hostname !== 'api.mangadex.org') return originalFetch(input, options);
     assert.equal(url.pathname, '/manga');
     assert.equal(url.searchParams.get('contentRating[]'), 'safe');
     return new Response(JSON.stringify({
