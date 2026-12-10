@@ -44,7 +44,7 @@ komikuRouter.get('/latest', async (req, res, next) => {
 komikuRouter.get('/manga/:id', async (req, res, next) => {
   try {
     if (!validId(req.params.id)) return res.status(400).json({ success: false, error: { code: 'INVALID_ID', message: 'ID manga tidak valid.' } });
-    const data = await mangaDexRequest(`/manga/${req.params.id}`, { ...safeRatingParams, 'includes[]': ['cover_art', 'author', 'artist'] });
+    const data = await mangaDexRequest(`/manga/${req.params.id}`, { 'includes[]': ['cover_art', 'author', 'artist'] });
     if (!isSafeManga(data.data)) return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Judul tidak tersedia dalam katalog aman KOMIKU.' } });
     res.json({ success: true, data: normalizeManga(data.data), source: 'MangaDex' });
   } catch (e) { sendProviderError(e, res, next); }
@@ -53,7 +53,7 @@ komikuRouter.get('/manga/:id/chapters', async (req, res, next) => {
   try {
     const id = req.params.id;
     if (!validId(id)) return res.status(400).json({ success: false, error: { code: 'INVALID_ID', message: 'ID manga tidak valid.' } });
-    const mangaData = await mangaDexRequest(`/manga/${id}`, { ...safeRatingParams });
+    const mangaData = await mangaDexRequest(`/manga/${id}`, {});
     if (!isSafeManga(mangaData.data)) return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Judul tidak tersedia dalam katalog aman KOMIKU.' } });
     const limit = clamp(req.query.limit, 100, config.maxFeedLimit), offset = Math.min(Math.max(Number.parseInt(req.query.offset || '0', 10) || 0, 0), 10000);
     const language = String(req.query.language || config.defaultLanguage).slice(0, 12);
