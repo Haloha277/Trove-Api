@@ -1,0 +1,26 @@
+name: KOMIKU API CI
+
+on:
+  push:
+    paths:
+      - "komiku-api/**"
+      - ".github/workflows/komiku-ci.yml"
+  pull_request:
+    paths:
+      - "komiku-api/**"
+      - ".github/workflows/komiku-ci.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: komiku-api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npm run check
+      - run: npm test
