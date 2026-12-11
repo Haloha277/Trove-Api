@@ -21,6 +21,24 @@ app.use('/api/komiku', (req, res, next) => {
   if (entry.count > 180) return res.status(429).json({ success: false, error: { code: 'RATE_LIMITED', message: 'Terlalu banyak permintaan. Coba lagi nanti.' } });
   next();
 });
+app.get('/', (_req, res) => res.json({
+  success: true,
+  service: 'trove-komiku-api',
+  status: 'ok',
+  message: 'Trove KOMIKU API aktif. Gunakan endpoint API di bawah ini.',
+  health: '/health',
+  endpoints: {
+    providers: '/api/komiku/providers',
+    search: '/api/komiku/search?q=naruto',
+    trending: '/api/komiku/trending',
+    latest: '/api/komiku/latest?language=en',
+    mangaDetail: '/api/komiku/manga/:id',
+    chapters: '/api/komiku/manga/:id/chapters',
+    chapterPages: '/api/komiku/chapter/:id/pages',
+    images: '/api/komiku/images/:chapterId/:file?token=...'
+  },
+  source: 'MangaDex'
+}));
 app.get('/health', (_req, res) => res.json({ success: true, service: 'trove-komiku-api', status: 'ok', timestamp: new Date().toISOString(), provider: 'MangaDex' }));
 app.use('/api/komiku', komikuRouter);
 app.use((req, res) => res.status(404).json({ success: false, error: { code: 'ROUTE_NOT_FOUND', message: 'Endpoint tidak ditemukan.' } }));
