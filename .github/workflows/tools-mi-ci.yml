@@ -8,6 +8,7 @@ on:
     paths:
       - "tools-mi/**"
       - ".github/workflows/tools-mi-ci.yml"
+      - ".github/workflows/tools-mi-deployed-smoke.yml"
   pull_request:
     paths:
       - "tools-mi/**"
