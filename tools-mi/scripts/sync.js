@@ -178,6 +178,8 @@ async function scanTelegramPage(url, source, html, records) {
       if (/t\.me$/i.test(host)) continue;
       if (!(await verifyDownload(link))) continue;
       const anchorTitle = stripTags(match[2]);
+      if (/\\.apk|mod apk|unlocked|cracked|premium apk/i.test(context + " " + anchorTitle + " " + link)) continue;
+      if (!/(xml|preset|template|capcut|transition|shake|velocity)/i.test(context + " " + anchorTitle)) continue;
       const title = anchorTitle && anchorTitle.length > 3 ? anchorTitle : context.slice(0, 90);
       const record = makeRecord({
         title: title || "Alight Motion preset", category: source.category || "Alight Motion",
