@@ -3,17 +3,9 @@ import { URL } from "node:url";
 import health from "./api/health.js";
 import scripts from "./api/scripts.js";
 import categories from "./api/categories.js";
+import indexHandler from "./api/index.js";
 
-const root = (_req, res) => res.status(200).json({
-  success: true,
-  service: "tools-mi-api",
-  status: "ok",
-  endpoints: {
-    health: "/health",
-    scripts: "/api/scripts",
-    categories: "/api/categories"
-  }
-});
+const root = indexHandler;
 
 const routes = new Map([
   ["/", root],
