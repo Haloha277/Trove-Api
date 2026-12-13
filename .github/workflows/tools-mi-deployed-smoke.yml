@@ -1,0 +1,59 @@
+name: Tools MI deployed API smoke test
+
+on:
+  workflow_run:
+    workflows: ["Tools MI checks"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait for Railway deployment and health endpoint
+        env:
+          BASE_URL: https://tools-mi-api-production.up.railway.app
+        run: |
+          set -euo pipefail
+          ready=0
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent --show-error "$BASE_URL/health" -o /tmp/health.json; then
+              if jq -e '.success == true and .status == "ok" and .service == "tools-mi-api"' /tmp/health.json >/dev/null; then
+                ready=1
+                break
+              fi
+            fi
+            sleep 5
+          done
+          test "$ready" = "1"
+          cat /tmp/health.json
+
+      - name: Verify root API index
+        env:
+          BASE_URL: https://tools-mi-api-production.up.railway.app
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error "$BASE_URL/" -o /tmp/index.json
+          jq -e '.success == true and .endpoints.health == "/health" and .endpoints.scripts == "/api/scripts" and .endpoints.categories == "/api/categories"' /tmp/index.json
+
+      - name: Verify scripts and categories endpoints
+        env:
+          BASE_URL: https://tools-mi-api-production.up.railway.app
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error "$BASE_URL/api/scripts?limit=5" -o /tmp/scripts.json
+          jq -e '.success == true and (.scripts | type == "array") and (.total | type == "number")' /tmp/scripts.json
+          curl --fail --silent --show-error "$BASE_URL/api/categories" -o /tmp/categories.json
+          jq -e '.success == true and (.categories | type == "array") and (.total | type == "number")' /tmp/categories.json
+
+      - name: Verify CORS preflight
+        env:
+          BASE_URL: https://tools-mi-api-production.up.railway.app
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error -X OPTIONS "$BASE_URL/api/scripts" -D /tmp/cors-headers.txt -o /dev/null
+          grep -qi '^access-control-allow-origin: \\*' /tmp/cors-headers.txt
