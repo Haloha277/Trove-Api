@@ -4,7 +4,19 @@ import health from "./api/health.js";
 import scripts from "./api/scripts.js";
 import categories from "./api/categories.js";
 
+const root = (_req, res) => res.status(200).json({
+  success: true,
+  service: "tools-mi-api",
+  status: "ok",
+  endpoints: {
+    health: "/health",
+    scripts: "/api/scripts",
+    categories: "/api/categories"
+  }
+});
+
 const routes = new Map([
+  ["/", root],
   ["/health", health],
   ["/api/health", health],
   ["/api/scripts", scripts],
@@ -27,6 +39,11 @@ function adaptResponse(res) {
 const server = createServer((req, res) => {
   const url = new URL(req.url || "/", "http://localhost");
   const handler = routes.get(url.pathname);
+  if (!handler && url.pathname === "/favicon.ico") {
+    res.writeHead(204);
+    res.end();
+    return;
+  }
   if (!handler) {
     res.writeHead(404, { "Content-Type": "application/json; charset=utf-8" });
     res.end(JSON.stringify({ success: false, error: "Not found" }));
