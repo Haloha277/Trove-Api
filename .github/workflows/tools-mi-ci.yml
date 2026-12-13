@@ -35,17 +35,17 @@ jobs:
 
       - name: Inspect generated catalog state
         run: |
-          wc -c tools-mi/data/scripts.json
+          wc -c data/scripts.json
           git status --short
-          head -c 1200 tools-mi/data/scripts.json
+          head -c 1200 data/scripts.json
       - name: Persist verified catalog
         run: |
-          if git diff --quiet -- tools-mi/data/scripts.json; then
+          if git diff --quiet -- data/scripts.json; then
             echo "Catalog unchanged."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tools-mi/data/scripts.json
+          git add data/scripts.json
           git commit -m "chore(tools-mi): refresh script catalog"
           git push
