@@ -28,3 +28,7 @@ jobs:
         with:
           node-version: 22
       - run: npm test
+      - name: Validate source discovery and six-month filtering
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm run sync
