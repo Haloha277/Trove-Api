@@ -1,43 +1,6 @@
 {
-  "generatedAt": "2026-12-13T14:54:44.442Z",
-  "sourceCount": 1,
-  "total": 3,
-  "scripts": [
-    {
-      "id": "35c7803477bf724e9a3d",
-      "title": "AndroidManifest",
-      "category": "Alight Motion",
-      "sourceName": "rottencheeseyummy/presetpulse",
-      "sourceUrl": "https://github.com/rottencheeseyummy/presetpulse",
-      "downloadUrl": "https://raw.githubusercontent.com/rottencheeseyummy/presetpulse/main/mobile/android/app/src/debug/AndroidManifest.xml",
-      "fileType": "XML",
-      "publishedAt": "2026-12-11T08:53:20Z",
-      "updatedAt": "2026-12-11T08:53:20Z",
-      "verifiedAt": "2026-12-13T14:53:16.055Z"
-    },
-    {
-      "id": "1dbfef6fae2bf25ee0a2",
-      "title": "AndroidManifest",
-      "category": "Alight Motion",
-      "sourceName": "rottencheeseyummy/presetpulse",
-      "sourceUrl": "https://github.com/rottencheeseyummy/presetpulse",
-      "downloadUrl": "https://raw.githubusercontent.com/rottencheeseyummy/presetpulse/main/mobile/android/app/src/main/AndroidManifest.xml",
-      "fileType": "XML",
-      "publishedAt": "2026-12-11T08:53:20Z",
-      "updatedAt": "2026-12-11T08:53:20Z",
-      "verifiedAt": "2026-12-13T14:53:16.055Z"
-    },
-    {
-      "id": "c2192f791fc8786a7b7c",
-      "title": "Launch Background",
-      "category": "Alight Motion",
-      "sourceName": "rottencheeseyummy/presetpulse",
-      "sourceUrl": "https://github.com/rottencheeseyummy/presetpulse",
-      "downloadUrl": "https://raw.githubusercontent.com/rottencheeseyummy/presetpulse/main/mobile/android/app/src/main/res/drawable-v21/launch_background.xml",
-      "fileType": "XML",
-      "publishedAt": "2026-12-11T08:53:20Z",
-      "updatedAt": "2026-12-11T08:53:20Z",
-      "verifiedAt": "2026-12-13T14:53:16.055Z"
-    }
-  ]
+  "generatedAt": "2026-12-13T14:55:03.421Z",
+  "sourceCount": 0,
+  "total": 0,
+  "scripts": []
 }
