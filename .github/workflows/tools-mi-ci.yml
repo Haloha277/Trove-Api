@@ -33,6 +33,11 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm run sync
 
+      - name: Inspect generated catalog state
+        run: |
+          wc -c tools-mi/data/scripts.json
+          git status --short
+          head -c 1200 tools-mi/data/scripts.json
       - name: Persist verified catalog
         run: |
           if git diff --quiet -- tools-mi/data/scripts.json; then
