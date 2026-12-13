@@ -6,5 +6,21 @@
     "CapCut project template file"
   ],
   "feeds": [],
-  "pages": []
+  "pages": [
+    {
+      "name": "Alight Motion KZ Telegram",
+      "url": "https://t.me/s/alightmotionkz",
+      "category": "Alight Motion"
+    },
+    {
+      "name": "Alight Motion Presets Telegram",
+      "url": "https://t.me/s/AlightMotion_Presets7",
+      "category": "Alight Motion"
+    },
+    {
+      "name": "Alight Motion Presets Gallery",
+      "url": "https://alightmotionsapp.com/presets-gallery/",
+      "category": "Alight Motion"
+    }
+  ]
 }
