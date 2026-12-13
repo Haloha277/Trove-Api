@@ -10,7 +10,7 @@ const outputPath = path.join(root, "data/scripts.json");
 const token = process.env.GITHUB_TOKEN || "";
 const now = new Date();
 const timeoutMs = 12000;
-const maxPerRepo = 2;
+const maxPerRepo = 3;
 const githubQueries = sourcesConfig.githubQueries || [
   "Alight Motion preset XML",
   "CapCut template XML",
@@ -117,7 +117,7 @@ async function syncGitHub(records) {
       const ext = path.extname(item.path).toLowerCase();
       if (![".xml", ".zip", ".capcut"].includes(ext)) return false;
       if (item.size && item.size > 25000000) return false;
-      return /preset|template|script|project|edit|shake|velocity/i.test(item.path);
+      return true;
     }).slice(0, maxPerRepo);
     for (const file of candidates) {
       const commitUrl = "https://api.github.com/repos/" + repo.full_name + "/commits?path=" + encodeURIComponent(file.path) + "&per_page=1";
@@ -156,6 +156,39 @@ function parseFeedEntries(xml) {
       html: entry
     };
   }).filter((item) => item.link);
+}
+async function scanTelegramPage(url, source, html, records) {
+  const chunks = html.split(/<div class=["'][^"']*tgme_widget_message_wrap[^"']*["']/i).slice(1);
+  for (const chunk of chunks) {
+    const block = chunk.split(/<div class=["'][^"']*tgme_widget_message_wrap[^"']*["']/i)[0];
+    const time = block.match(/<time[^>]+datetime=["']([^"']+)/i);
+    const stamp = time?.[1];
+    if (!freshDate(stamp)) continue;
+    const context = stripTags(block).toLowerCase();
+    if (!/(xml|preset|capcut|download|transition|shake|velocity|template)/i.test(context)) continue;
+    const post = block.match(/data-post=["']([^"']+)/i)?.[1];
+    const postUrl = post ? "https://t.me/" + post : url;
+    const anchors = [...block.matchAll(/<a\\b[^>]*href=["']([^"']+)["'][^>]*>([\\s\\S]*?)<\\/a>/gi)];
+    for (const match of anchors) {
+      const link = safeUrl(decodeHtml(match[1]), url);
+      if (!link) continue;
+      const host = new URL(link).hostname.toLowerCase();
+      const ext = path.extname(new URL(link).pathname).slice(1).toUpperCase();
+      const knownHost = /(^|\\.)((drive\\.google\\.com)|(mediafire\\.com)|(alight\\.link)|(mega\\.nz))$/i.test(host);
+      if (!ext && !knownHost) continue;
+      if (/t\\.me$/i.test(host)) continue;
+      if (!(await verifyDownload(link))) continue;
+      const anchorTitle = stripTags(match[2]);
+      const title = anchorTitle && anchorTitle.length > 3 ? anchorTitle : context.slice(0, 90);
+      const record = makeRecord({
+        title: title || "Alight Motion preset", category: source.category || "Alight Motion",
+        sourceName: source.name || new URL(url).hostname, sourceUrl: postUrl,
+        downloadUrl: link, fileType: ext || (/zip/i.test(context) ? "ZIP" : "XML"),
+        publishedAt: stamp, updatedAt: stamp
+      });
+      if (record) records.push(record);
+    }
+  }
 }
 async function scanPage(url, source, records, fallbackDate = null) {
   const response = await request(url, { headers: { "User-Agent": "ToolsMI-Indexer/1.0 (+public metadata indexer)" } });
