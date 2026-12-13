@@ -51,7 +51,7 @@ export function getVisibleScripts(catalog, params = {}, now = new Date()) {
 }
 
 export function isRelevantScript(item) {
-  const githubSource = /github\\.com|raw\\.githubusercontent\\.com/i.test(String(item.sourceUrl || "") + " " + String(item.downloadUrl || ""));
+  const githubSource = /github\.com|raw\.githubusercontent\.com/i.test(String(item.sourceUrl || "") + " " + String(item.downloadUrl || ""));
   const text = githubSource
     ? [item.title, item.filePath].filter(Boolean).join(" ").toLowerCase()
     : [item.title, item.sourceUrl, item.downloadUrl].filter(Boolean).join(" ").toLowerCase();
