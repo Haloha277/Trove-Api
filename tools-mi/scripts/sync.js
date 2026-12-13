@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { isFresh } from "../lib/catalog.js";
+import { isFresh, isRelevantScript } from "../lib/catalog.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const sourcesConfig = JSON.parse(fs.readFileSync(path.join(root, "data/sources.json"), "utf8"));
@@ -79,11 +79,6 @@ async function verifyDownload(url) {
     }
     return response.ok || response.status === 206;
   } catch { return false; }
-}
-function isLikelyScriptRecord(item) {
-  const text = [item.title, item.filePath, item.downloadUrl, item.sourceUrl && !item.sourceUrl.includes("github.com") ? item.sourceUrl : ""]
-    .filter(Boolean).join(" ").toLowerCase();
-  return /(preset|template|script|project|edit|shake|velocity|transition|effect|color|vfx|replace|argus|motion|capcut)/i.test(text);
 }
 function makeRecord({ title, category, sourceName, sourceUrl, downloadUrl, fileType, publishedAt, updatedAt, filePath }) {
   const stamp = updatedAt || publishedAt;
@@ -259,7 +254,7 @@ async function main() {
   const old = JSON.parse(fs.readFileSync(outputPath, "utf8"));
   const merged = new Map();
   for (const item of [...(old.scripts || []), ...records]) {
-    if (!isFresh(item, now) || !isLikelyScriptRecord(item)) continue;
+    if (!isFresh(item, now) || !isRelevantScript(item)) continue;
     if (item.downloadUrl) merged.set(item.downloadUrl, item);
   }
   const scripts = [...merged.values()].sort((a, b) =>
