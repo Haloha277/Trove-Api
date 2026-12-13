@@ -54,7 +54,7 @@ export function isRelevantScript(item) {
   const githubSource = /github\.com|raw\.githubusercontent\.com/i.test(String(item.sourceUrl || "") + " " + String(item.downloadUrl || ""));
   const text = githubSource
     ? [item.title, item.filePath].filter(Boolean).join(" ").toLowerCase()
-    : [item.title, item.sourceUrl, item.downloadUrl].filter(Boolean).join(" ").toLowerCase();
+    : [item.title, item.category, item.sourceName, item.sourceUrl, item.downloadUrl].filter(Boolean).join(" ").toLowerCase();
   if (githubSource && !item.filePath) return false;
   return /(preset|template|script|project|edit|shake|velocity|transition|effect|color|vfx|replace|argus|motion|capcut)/i.test(text);
 }
