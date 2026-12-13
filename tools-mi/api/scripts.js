@@ -1,6 +1,8 @@
 import { readCatalog, getVisibleScripts } from "../lib/catalog.js";
+import { setPublicReadHeaders } from "../lib/http.js";
 
 export default function handler(req, res) {
+  if (setPublicReadHeaders(req, res)) return;
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
     return res.status(405).json({ success: false, error: "Method not allowed" });
