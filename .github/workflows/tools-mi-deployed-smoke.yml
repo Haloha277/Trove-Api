@@ -56,4 +56,4 @@ jobs:
         run: |
           set -euo pipefail
           curl --fail --silent --show-error -X OPTIONS "$BASE_URL/api/scripts" -D /tmp/cors-headers.txt -o /dev/null
-          grep -qi '^access-control-allow-origin: \\*' /tmp/cors-headers.txt
+          grep -Fqi 'access-control-allow-origin: *' /tmp/cors-headers.txt
