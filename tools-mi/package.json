@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "sync": "node scripts/sync.js",
-    "test": "node --test"
+    "test": "node --test",
+    "start": "node server.js"
   }
 }
