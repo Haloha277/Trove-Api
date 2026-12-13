@@ -152,8 +152,7 @@ function parseFeedEntries(xml) {
     return {
       title: read("title"),
       link: safeUrl(linkHref?.[1] || read("link"), "https://example.com"),
-      date: read("pubDate") || read("published") || read("updated") || read("dc:date"),
-      html: entry
+      date: read("pubDate") || read("published") || read("updated") || read("dc:date")
     };
   }).filter((item) => item.link);
 }
@@ -161,22 +160,21 @@ async function scanTelegramPage(url, source, html, records) {
   const chunks = html.split(/<div class=["'][^"']*tgme_widget_message_wrap[^"']*["']/i).slice(1);
   for (const chunk of chunks) {
     const block = chunk.split(/<div class=["'][^"']*tgme_widget_message_wrap[^"']*["']/i)[0];
-    const time = block.match(/<time[^>]+datetime=["']([^"']+)/i);
-    const stamp = time?.[1];
+    const stamp = block.match(/<time[^>]+datetime=["']([^"']+)/i)?.[1];
     if (!freshDate(stamp)) continue;
     const context = stripTags(block).toLowerCase();
     if (!/(xml|preset|capcut|download|transition|shake|velocity|template)/i.test(context)) continue;
     const post = block.match(/data-post=["']([^"']+)/i)?.[1];
     const postUrl = post ? "https://t.me/" + post : url;
-    const anchors = [...block.matchAll(/<a\\b[^>]*href=["']([^"']+)["'][^>]*>([\\s\\S]*?)<\\/a>/gi)];
+    const anchors = [...block.matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)];
     for (const match of anchors) {
       const link = safeUrl(decodeHtml(match[1]), url);
       if (!link) continue;
       const host = new URL(link).hostname.toLowerCase();
       const ext = path.extname(new URL(link).pathname).slice(1).toUpperCase();
-      const knownHost = /(^|\\.)((drive\\.google\\.com)|(mediafire\\.com)|(alight\\.link)|(mega\\.nz))$/i.test(host);
+      const knownHost = /(^|\.)((drive\.google\.com)|(mediafire\.com)|(alight\.link)|(mega\.nz))$/i.test(host);
       if (!ext && !knownHost) continue;
-      if (/t\\.me$/i.test(host)) continue;
+      if (/t\.me$/i.test(host)) continue;
       if (!(await verifyDownload(link))) continue;
       const anchorTitle = stripTags(match[2]);
       const title = anchorTitle && anchorTitle.length > 3 ? anchorTitle : context.slice(0, 90);
@@ -194,17 +192,27 @@ async function scanPage(url, source, records, fallbackDate = null) {
   const response = await request(url, { headers: { "User-Agent": "ToolsMI-Indexer/1.0 (+public metadata indexer)" } });
   if (!response.ok) return;
   const html = await response.text();
+  if (/t\.me\/s\//i.test(url)) {
+    await scanTelegramPage(url, source, html, records);
+    return;
+  }
   const pageDate = extractDate(html) || (freshDate(fallbackDate) ? new Date(fallbackDate).toISOString() : null);
   if (!pageDate) return;
   const anchors = [...html.matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)];
+  const pageContext = stripTags(html).toLowerCase();
   for (const match of anchors) {
     const link = safeUrl(decodeHtml(match[1]), url);
-    if (!link || !/\.(xml|zip|capcut)(?:[?#]|$)/i.test(link)) continue;
+    if (!link) continue;
+    const host = new URL(link).hostname.toLowerCase();
+    const directFile = /\.(xml|zip|capcut)(?:[?#]|$)/i.test(link);
+    const fileHost = /(^|\.)((drive\.google\.com)|(mediafire\.com)|(alight\.link)|(mega\.nz))$/i.test(host);
+    if (!directFile && !(fileHost && /(xml|preset|capcut|download|transition|shake|velocity|template)/i.test(pageContext))) continue;
     const title = stripTags(match[2]) || decodeURIComponent(new URL(link).pathname.split("/").pop() || "Download");
     if (!(await verifyDownload(link))) continue;
     const record = makeRecord({
       title, category: source.category || "Other", sourceName: source.name || new URL(url).hostname,
-      sourceUrl: url, downloadUrl: link, fileType: path.extname(new URL(link).pathname).slice(1).toUpperCase(),
+      sourceUrl: url, downloadUrl: link,
+      fileType: path.extname(new URL(link).pathname).slice(1).toUpperCase() || (/zip/i.test(title) ? "ZIP" : "XML"),
       publishedAt: pageDate, updatedAt: pageDate
     });
     if (record) records.push(record);
