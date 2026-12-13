@@ -178,7 +178,7 @@ async function scanTelegramPage(url, source, html, records) {
       if (/t\.me$/i.test(host)) continue;
       if (!(await verifyDownload(link))) continue;
       const anchorTitle = stripTags(match[2]);
-      if (/\\.apk|mod apk|unlocked|cracked|premium apk/i.test(context + " " + anchorTitle + " " + link)) continue;
+      if (/\.apk|mod apk|unlocked|cracked|premium apk/i.test(context + " " + anchorTitle + " " + link)) continue;
       if (!/(xml|preset|template|capcut|transition|shake|velocity)/i.test(context + " " + anchorTitle)) continue;
       const title = anchorTitle && anchorTitle.length > 3 ? anchorTitle : context.slice(0, 90);
       const record = makeRecord({
@@ -209,7 +209,11 @@ async function scanPage(url, source, records, fallbackDate = null) {
     const host = new URL(link).hostname.toLowerCase();
     const directFile = /\.(xml|zip|capcut)(?:[?#]|$)/i.test(link);
     const fileHost = /(^|\.)((drive\.google\.com)|(mediafire\.com)|(alight\.link)|(mega\.nz))$/i.test(host);
-    if (!directFile && !(fileHost && /(xml|preset|capcut|download|transition|shake|velocity|template)/i.test(pageContext))) continue;
+    const anchorText = stripTags(match[2]).toLowerCase();
+    const localContext = pageContext.slice(Math.max(0, match.index - 240), match.index + 360);
+    const context = anchorText + " " + localContext + " " + pageContext;
+    if (/\.apk|mod apk|unlocked|cracked|premium apk/i.test(context + " " + link)) continue;
+    if (!directFile && !(fileHost && /(xml|preset|capcut|transition|shake|velocity|template)/i.test(context))) continue;
     const title = stripTags(match[2]) || decodeURIComponent(new URL(link).pathname.split("/").pop() || "Download");
     if (!(await verifyDownload(link))) continue;
     const record = makeRecord({
