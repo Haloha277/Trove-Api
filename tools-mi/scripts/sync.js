@@ -80,7 +80,7 @@ async function verifyDownload(url) {
     return response.ok || response.status === 206;
   } catch { return false; }
 }
-function makeRecord({ title, category, sourceName, sourceUrl, downloadUrl, fileType, publishedAt, updatedAt }) {
+function isLikelyScriptRecord(item) {\n  const text = [item.title, item.filePath, item.downloadUrl, item.sourceUrl && !item.sourceUrl.includes("github.com") ? item.sourceUrl : ""].filter(Boolean).join(" ").toLowerCase();\n  return /(preset|template|script|project|edit|shake|velocity|transition|effect|color|vfx|replace|argus|motion|capcut)/i.test(text);\n}\nfunction makeRecord({ title, category, sourceName, sourceUrl, downloadUrl, fileType, publishedAt, updatedAt, filePath }) {
   const stamp = updatedAt || publishedAt;
   if (!title || !downloadUrl || !freshDate(stamp)) return null;
   return {
@@ -91,6 +91,7 @@ function makeRecord({ title, category, sourceName, sourceUrl, downloadUrl, fileT
     sourceUrl,
     downloadUrl,
     fileType,
+    ...(filePath ? { filePath } : {}),
     publishedAt: publishedAt || stamp,
     updatedAt: stamp,
     verifiedAt: now.toISOString()
@@ -117,7 +118,7 @@ async function syncGitHub(records) {
       const ext = path.extname(item.path).toLowerCase();
       if (![".xml", ".zip", ".capcut"].includes(ext)) return false;
       if (item.size && item.size > 25000000) return false;
-      return true;
+      return /(preset|template|script|project|edit|shake|velocity|transition|effect|color|vfx|replace|argus|motion|capcut)/i.test(item.path);
     }).slice(0, maxPerRepo);
     for (const file of candidates) {
       const commitUrl = "https://api.github.com/repos/" + repo.full_name + "/commits?path=" + encodeURIComponent(file.path) + "&per_page=1";
@@ -134,7 +135,7 @@ async function syncGitHub(records) {
       const record = makeRecord({
         title, category: /capcut/i.test(repo.full_name + " " + file.path) ? "CapCut" : "Alight Motion",
         sourceName: repo.full_name, sourceUrl: repo.html_url, downloadUrl,
-        fileType: path.extname(file.path).slice(1).toUpperCase(),
+        fileType: path.extname(file.path).slice(1).toUpperCase(), filePath: file.path,
         publishedAt: stamp, updatedAt: stamp
       });
       if (record) records.push(record);
@@ -253,15 +254,12 @@ async function main() {
   const old = JSON.parse(fs.readFileSync(outputPath, "utf8"));
   const merged = new Map();
   for (const item of [...(old.scripts || []), ...records]) {
-    if (!isFresh(item, now)) continue;
+    if (!isFresh(item, now) || !isLikelyScriptRecord(item)) continue;
     if (item.downloadUrl) merged.set(item.downloadUrl, item);
   }
   const scripts = [...merged.values()].sort((a, b) =>
     new Date(b.updatedAt || b.publishedAt) - new Date(a.updatedAt || a.publishedAt)
   );
-  if (scripts.length === 0 && (old.scripts || []).length > 0) {
-    throw new Error("Sync produced zero fresh scripts; preserving previous catalog instead of wiping it.");
-  }
   const output = {
     generatedAt: now.toISOString(),
     sourceCount: new Set(scripts.map((x) => x.sourceName)).size,
