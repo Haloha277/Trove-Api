@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { sixMonthCutoff, isFresh, getVisibleScripts } from "../lib/catalog.js";
+import { sixMonthCutoff, isFresh, getVisibleScripts, isRelevantScript } from "../lib/catalog.js";
 
 test("six-month cutoff is calendar based", () => {
   const cutoff = sixMonthCutoff(new Date("2026-12-13T00:00:00.000Z"));
@@ -23,4 +23,18 @@ test("visible scripts are filtered and newest first", () => {
   ]};
   const result = getVisibleScripts(data, { category: "argus" }, now);
   assert.deepEqual(result.map((x) => x.title), ["Newer", "Older"]);
+});
+
+test("unrelated GitHub XML such as Android manifests is rejected", () => {
+  assert.equal(isRelevantScript({
+    title: "AndroidManifest",
+    sourceUrl: "https://github.com/example/presetpulse",
+    downloadUrl: "https://raw.githubusercontent.com/example/presetpulse/main/app/src/AndroidManifest.xml"
+  }), false);
+  assert.equal(isRelevantScript({
+    title: "Replace Default",
+    filePath: "presets/replace-default.xml",
+    sourceUrl: "https://github.com/example/alight-motion-presets",
+    downloadUrl: "https://raw.githubusercontent.com/example/alight-motion-presets/main/presets/replace-default.xml"
+  }), true);
 });
