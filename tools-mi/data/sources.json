@@ -1,0 +1,26 @@
+{
+  "githubQueries": [
+    "Alight Motion preset XML",
+    "Alight Motion XML project template",
+    "CapCut template XML",
+    "CapCut project template file"
+  ],
+  "feeds": [],
+  "pages": [
+    {
+      "name": "Alight Motion KZ Telegram",
+      "url": "https://t.me/s/alightmotionkz",
+      "category": "Alight Motion"
+    },
+    {
+      "name": "Alight Motion Presets Telegram",
+      "url": "https://t.me/s/AlightMotion_Presets7",
+      "category": "Alight Motion"
+    },
+    {
+      "name": "Alight Motion XML Preset Telegram",
+      "url": "https://t.me/s/alight_motion_xml_preset",
+      "category": "Alight Motion"
+    }
+  ]
+}

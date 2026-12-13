@@ -1,0 +1,35 @@
+name: Tools MI checks
+
+on:
+  push:
+    branches:
+      - feature/tools-mi-directory
+      - main
+    paths:
+      - "tools-mi/**"
+      - ".github/workflows/tools-mi-ci.yml"
+  pull_request:
+    paths:
+      - "tools-mi/**"
+      - ".github/workflows/tools-mi-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools-mi
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - name: Validate source discovery and six-month filtering
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm run sync
+
