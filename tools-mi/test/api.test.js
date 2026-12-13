@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import scriptsHandler from "../api/scripts.js";
 import categoriesHandler from "../api/categories.js";
 import healthHandler from "../api/health.js";
+import indexHandler from "../api/index.js";
 
 function response() {
   return {
@@ -43,4 +44,14 @@ test("health endpoint reports service status", () => {
   healthHandler({ method: "GET" }, res);
   assert.equal(res.code, 200);
   assert.equal(res.body.status, "ok");
+});
+
+test("root endpoint provides API discovery instead of a misleading 404", () => {
+  const res = response();
+  indexHandler({ method: "GET" }, res);
+  assert.equal(res.code, 200);
+  assert.equal(res.body.success, true);
+  assert.equal(res.body.endpoints.health, "/health");
+  assert.equal(res.body.endpoints.scripts, "/api/scripts");
+  assert.equal(res.body.endpoints.categories, "/api/categories");
 });
