@@ -80,7 +80,12 @@ async function verifyDownload(url) {
     return response.ok || response.status === 206;
   } catch { return false; }
 }
-function isLikelyScriptRecord(item) {\n  const text = [item.title, item.filePath, item.downloadUrl, item.sourceUrl && !item.sourceUrl.includes("github.com") ? item.sourceUrl : ""].filter(Boolean).join(" ").toLowerCase();\n  return /(preset|template|script|project|edit|shake|velocity|transition|effect|color|vfx|replace|argus|motion|capcut)/i.test(text);\n}\nfunction makeRecord({ title, category, sourceName, sourceUrl, downloadUrl, fileType, publishedAt, updatedAt, filePath }) {
+function isLikelyScriptRecord(item) {
+  const text = [item.title, item.filePath, item.downloadUrl, item.sourceUrl && !item.sourceUrl.includes("github.com") ? item.sourceUrl : ""]
+    .filter(Boolean).join(" ").toLowerCase();
+  return /(preset|template|script|project|edit|shake|velocity|transition|effect|color|vfx|replace|argus|motion|capcut)/i.test(text);
+}
+function makeRecord({ title, category, sourceName, sourceUrl, downloadUrl, fileType, publishedAt, updatedAt, filePath }) {
   const stamp = updatedAt || publishedAt;
   if (!title || !downloadUrl || !freshDate(stamp)) return null;
   return {
