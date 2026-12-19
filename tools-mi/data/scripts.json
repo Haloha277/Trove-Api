@@ -1,6 +1,20 @@
 {
-  "generatedAt": "2026-12-18T08:10:49.003Z",
-  "sourceCount": 0,
-  "total": 0,
-  "scripts": []
+  "generatedAt": "2026-12-19T07:51:02.078Z",
+  "sourceCount": 1,
+  "total": 1,
+  "scripts": [
+    {
+      "id": "cfa4bf17cd84d9120162",
+      "title": "Sample Preset",
+      "category": "Alight Motion",
+      "sourceName": "zymzz-id/wa-alight-motion-bot",
+      "sourceUrl": "https://github.com/zymzz-id/wa-alight-motion-bot",
+      "downloadUrl": "https://raw.githubusercontent.com/zymzz-id/wa-alight-motion-bot/main/tests/fixtures/sample-preset.xml",
+      "fileType": "XML",
+      "filePath": "tests/fixtures/sample-preset.xml",
+      "publishedAt": "2026-12-18T16:09:41Z",
+      "updatedAt": "2026-12-18T16:09:41Z",
+      "verifiedAt": "2026-12-19T07:51:02.078Z"
+    }
+  ]
 }
