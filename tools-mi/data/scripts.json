@@ -1,8 +1,21 @@
 {
-  "generatedAt": "2026-12-20T08:03:40.198Z",
-  "sourceCount": 1,
-  "total": 1,
+  "generatedAt": "2026-12-21T08:50:23.379Z",
+  "sourceCount": 2,
+  "total": 2,
   "scripts": [
+    {
+      "id": "81fadf6eb1e91e84d199",
+      "title": "Sample Preset",
+      "category": "Alight Motion",
+      "sourceName": "psychxcode-arch/xml-preset-editor",
+      "sourceUrl": "https://github.com/psychxcode-arch/xml-preset-editor",
+      "downloadUrl": "https://raw.githubusercontent.com/psychxcode-arch/xml-preset-editor/main/assets/sample-preset.xml",
+      "fileType": "XML",
+      "filePath": "assets/sample-preset.xml",
+      "publishedAt": "2026-12-20T11:55:31Z",
+      "updatedAt": "2026-12-20T11:55:31Z",
+      "verifiedAt": "2026-12-21T08:50:23.379Z"
+    },
     {
       "id": "cfa4bf17cd84d9120162",
       "title": "Sample Preset",
