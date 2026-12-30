@@ -1,8 +1,47 @@
 {
-  "generatedAt": "2026-12-29T09:29:39.243Z",
-  "sourceCount": 2,
-  "total": 2,
+  "generatedAt": "2026-12-30T09:17:18.578Z",
+  "sourceCount": 3,
+  "total": 5,
   "scripts": [
+    {
+      "id": "caa38eb2a2612b952451",
+      "title": "Cc 01 Firewood Dark Hdr",
+      "category": "Alight Motion",
+      "sourceName": "nikhilcoder6769/firewood-style-studio",
+      "sourceUrl": "https://github.com/nikhilcoder6769/firewood-style-studio",
+      "downloadUrl": "https://raw.githubusercontent.com/nikhilcoder6769/firewood-style-studio/main/presets/cc/cc_01_firewood_dark_hdr.xml",
+      "fileType": "XML",
+      "filePath": "presets/cc/cc_01_firewood_dark_hdr.xml",
+      "publishedAt": "2026-12-30T04:31:28Z",
+      "updatedAt": "2026-12-30T04:31:28Z",
+      "verifiedAt": "2026-12-30T09:17:18.578Z"
+    },
+    {
+      "id": "8bdce42f0d0970176557",
+      "title": "Cc 02 Teal Orange Cinema",
+      "category": "Alight Motion",
+      "sourceName": "nikhilcoder6769/firewood-style-studio",
+      "sourceUrl": "https://github.com/nikhilcoder6769/firewood-style-studio",
+      "downloadUrl": "https://raw.githubusercontent.com/nikhilcoder6769/firewood-style-studio/main/presets/cc/cc_02_teal_orange_cinema.xml",
+      "fileType": "XML",
+      "filePath": "presets/cc/cc_02_teal_orange_cinema.xml",
+      "publishedAt": "2026-12-30T04:31:28Z",
+      "updatedAt": "2026-12-30T04:31:28Z",
+      "verifiedAt": "2026-12-30T09:17:18.578Z"
+    },
+    {
+      "id": "6aa08d1e35e286643dda",
+      "title": "Cc 03 Glow Anime 4k",
+      "category": "Alight Motion",
+      "sourceName": "nikhilcoder6769/firewood-style-studio",
+      "sourceUrl": "https://github.com/nikhilcoder6769/firewood-style-studio",
+      "downloadUrl": "https://raw.githubusercontent.com/nikhilcoder6769/firewood-style-studio/main/presets/cc/cc_03_glow_anime_4k.xml",
+      "fileType": "XML",
+      "filePath": "presets/cc/cc_03_glow_anime_4k.xml",
+      "publishedAt": "2026-12-30T04:31:28Z",
+      "updatedAt": "2026-12-30T04:31:28Z",
+      "verifiedAt": "2026-12-30T09:17:18.578Z"
+    },
     {
       "id": "81fadf6eb1e91e84d199",
       "title": "Sample Preset",
