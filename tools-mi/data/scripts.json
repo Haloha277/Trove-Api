@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T09:17:18.578Z",
+  "generatedAt": "2026-12-31T09:21:49.818Z",
   "sourceCount": 3,
   "total": 5,
   "scripts": [
@@ -14,7 +14,7 @@
       "filePath": "presets/cc/cc_01_firewood_dark_hdr.xml",
       "publishedAt": "2026-12-30T04:31:28Z",
       "updatedAt": "2026-12-30T04:31:28Z",
-      "verifiedAt": "2026-12-30T09:17:18.578Z"
+      "verifiedAt": "2026-12-31T09:21:49.818Z"
     },
     {
       "id": "8bdce42f0d0970176557",
@@ -27,7 +27,7 @@
       "filePath": "presets/cc/cc_02_teal_orange_cinema.xml",
       "publishedAt": "2026-12-30T04:31:28Z",
       "updatedAt": "2026-12-30T04:31:28Z",
-      "verifiedAt": "2026-12-30T09:17:18.578Z"
+      "verifiedAt": "2026-12-31T09:21:49.818Z"
     },
     {
       "id": "6aa08d1e35e286643dda",
@@ -40,7 +40,7 @@
       "filePath": "presets/cc/cc_03_glow_anime_4k.xml",
       "publishedAt": "2026-12-30T04:31:28Z",
       "updatedAt": "2026-12-30T04:31:28Z",
-      "verifiedAt": "2026-12-30T09:17:18.578Z"
+      "verifiedAt": "2026-12-31T09:21:49.818Z"
     },
     {
       "id": "81fadf6eb1e91e84d199",
